@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кто вносит свой вклад в безопасность ОПО</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f7fa;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 16px;
+        }
+
+        .interactive {
+            width: 560px;
+            max-width: 100%;
+            overflow: visible;
+        }
+
+        /* ===== Заголовок над карточками ===== */
+        .section-title {
+            margin: 0 0 20px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #0f172a;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        /* ===== Лицевая карточка в сетке ===== */
+        .grid .card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .grid .card .thumb {
+            display: block;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+
+        .grid .card .thumb img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .grid .card .caption {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            padding: 6px 4px;
+            font-size: 0.7rem;
+            line-height: 1.15;
+            font-weight: 500;
+            color: #1e293b;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+            max-height: 2.6em;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .grid .card:hover {
+            border-color: #94a3b8;
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.12);
+            transform: scale(1.02);
+        }
+
+        .grid .card:hover .caption {
+            color: #3b82f6;
+            background: #f8fafc;
+        }
+
+        .grid .card:focus-visible {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .grid .card:nth-child(1) { border-top-color: #3b82f6; }
+        .grid .card:nth-child(2) { border-top-color: #8b5cf6; }
+        .grid .card:nth-child(3) { border-top-color: #ec4899; }
+        .grid .card:nth-child(4) { border-top-color: #f59e0b; }
+        .grid .card:nth-child(5) { border-top-color: #10b981; }
+        .grid .card:nth-child(6) { border-top-color: #14b8a6; }
+        .grid .card:nth-child(7) { border-top-color: #0ea5e9; }
+        .grid .card:nth-child(8) { border-top-color: #6366f1; }
+
+        /* ===== Оверлей: затемнение фона ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            z-index: 1000;
+        }
+
+        .overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== Раскрытая карточка: РЕАЛЬНЫЕ 600×320 px ===== */
+        .detail {
+            position: relative;
+            width: 600px;
+            height: 320px;
+            max-width: calc(100vw - 32px);
+            max-height: calc(100vh - 32px);
+            background: #ffffff;
+            border: 2px solid #3b82f6;
+            border-radius: 16px;
+            box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.4);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.92) rotateY(90deg);
+            transition: transform 0.35s cubic-bezier(0.4, 0.2, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .overlay.is-open .detail {
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .detail .detail-title {
+            flex: 0 0 auto;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            margin-bottom: 8px;
+            padding-right: 36px;
+            line-height: 1.2;
+        }
+
+        .detail .detail-text {
+            flex: 1 1 auto;
+            min-height: 0;
+            font-size: 0.74rem;
+            line-height: 1.35;
+            color: #1e293b;
+            overflow: auto;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+            hyphens: auto;
+        }
+
+        .detail .detail-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+            z-index: 20;
+        }
+
+        .detail .detail-close:hover {
+            background: #ef4444;
+            color: #ffffff;
+            transform: scale(1.08);
+        }
+
+        .detail .detail-close:focus-visible {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="interactive">
+        <!-- Название над карточками -->
+        <h1 class="section-title">Кто вносит свой вклад в безопасность ОПО</h1>
+
+        <div class="grid">
+            <button class="card" type="button" data-index="0"
+                    aria-label="Проектная организация. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="1.JPG" alt="Проектная организация"></span>
+                <span class="caption">Проектные организации</span>
+            </button>
+            <button class="card" type="button" data-index="1"
+                    aria-label="Изготовитель оборудования. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="2.JPG" alt="Изготовитель оборудования"></span>
+                <span class="caption">Изготовители оборудования</span>
+            </button>
+            <button class="card" type="button" data-index="2"
+                    aria-label="Строительные организации. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="3.JPG" alt="Строительные организации"></span>
+                <span class="caption">Строительные организации</span>
+            </button>
+            <button class="card" type="button" data-index="3"
+                    aria-label="Монтажные организации. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="4.JPG" alt="Монтажные организации"></span>
+                <span class="caption">Монтажные организации</span>
+            </button>
+            <button class="card" type="button" data-index="4"
+                    aria-label="Наладочные организации. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="5.JPG" alt="Наладочные организации"></span>
+                <span class="caption">Наладочные организации</span>
+            </button>
+            <button class="card" type="button" data-index="5"
+                    aria-label="Эксплуатирующие организации. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="6.JPG" alt="Эксплуатирующие организации"></span>
+                <span class="caption">Эксплуатирующие организации</span>
+            </button>
+            <button class="card" type="button" data-index="6"
+                    aria-label="Ремонтные организации. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="7.JPG" alt="Ремонтные организации"></span>
+                <span class="caption">Ремонтные организации</span>
+            </button>
+            <button class="card" type="button" data-index="7"
+                    aria-label="Экспертные организации. Нажмите, чтобы раскрыть подробности.">
+                <span class="thumb"><img src="8.JPG" alt="Экспертные организации"></span>
+                <span class="caption">Экспертные организации</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Оверлей с раскрытой карточкой 600×320 -->
+    <div class="overlay" id="overlay" aria-hidden="true">
+        <div class="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+            <button class="detail-close" type="button" aria-label="Закрыть" title="Закрыть">✕</button>
+            <div class="detail-title" id="detailTitle"></div>
+            <div class="detail-text" id="detailText"></div>
+        </div>
+    </div>
+
+    <script>
+        var DATA = [
+            {
+                title: "Проектная организация",
+                text: "Проектная организация — это компания, которая специализируется на проектировании зданий, сооружений, отдельных единиц оборудования и технологического процесса в целом.<br><br>Безопасность будущего ОПО во многом зависит от решений, которые приняла проектная организация. Владельцу ОПО придётся привлечь проектную организацию не только при строительстве нового производства.<br><br>Работы по реконструкции и капремонту ОПО также начинаются с разработки проекта. Проектные организации также разрабатывают документацию на проведение работ по техперевооружению, консервации и ликвидации ОПО."
+            },
+            {
+                title: "Изготовитель оборудования",
+                text: "Изготовитель оборудования — компания, которая производит детали и оборудование с целью их реализации на коммерческих условиях.<br><br>Изготовление обычно состоит из следующих этапов: проектирование и конструирование деталей оборудования, изготовление образцов, проверка и подтверждение качества их изготовления, серийное производство."
+            },
+            {
+                title: "Строительные организации",
+                text: "Строительные организации, как уже понятно из названия, строят производственные здания и сооружения. Возведение современных объектов состоит из нескольких технологических стадий.<br><br>На предварительном этапе компания производит планировку местности и подготовку стройплощадки, завозит материалы и оборудование, устанавливает оборудование для перемещения и подъёма строительных материалов. После выполнения подготовительных мероприятий следует обустройство фундамента, монтаж несущих стен, ограждающих и кровельных конструкций.<br><br>Проектная организация контролирует строителей вплоть до ввода объекта в эксплуатацию. Эта процедура называется — авторский надзор."
+            },
+            {
+                title: "Монтажные организации",
+                text: "Само слово «монтаж» означает установку и закрепление чего-либо на своё штатное место.<br><br>По своей сути строительные работы также можно назвать одним из видов монтажных работ.<br><br>Но, как правило, в мире технических специалистов, когда говорят «монтаж» — то имеют в виду работы по установке и соединению в одно целое деталей трубопроводов и узлов технологического оборудования.<br><br>Иными словами, монтажные организации доставляют на площадку оборудование и его детали, устанавливают в проектное положение и соединяют между собой, например с помощью сварки."
+            },
+            {
+                title: "Наладочные организации",
+                text: "Наладочные организации выполняют пусконаладочные работы — комплекс мер по испытанию и опробованию оборудования. Такие работы проводят в заключительной части строительства и монтажа объекта.<br><br>Пусконаладкой занимаются высококвалифицированные специалисты, которые используют современное программное обеспечение, инструменты и приборы.<br><br>Главная задача пусконаладочных работ — проверка надёжности и безопасности оборудования и всех систем противоаварийной защиты, а также соответствие проектным параметрам. После успешного завершения пусконаладочных работ объект передаётся в эксплуатацию."
+            },
+            {
+                title: "Эксплуатирующие организации",
+                text: "Это организации, которые непосредственно эксплуатируют ОПО, то есть имеют в своём штате работников, которые ведут технологический процесс. Например — обслуживают котельную или управляют подъёмным краном."
+            },
+            {
+                title: "Ремонтные организации",
+                text: "Ремонтниками называют подрядчиков, которые проводят оборудованию ОПО техническое обслуживание и ремонт.<br><br>Эти работы проводят уже в процессе эксплуатации оборудования.<br><br>Техническое обслуживание проводят в целях поддержания работоспособности и исправности техустройства, а ремонт — для восстановления работоспособности, исправности и ресурса.<br><br>Ресурс — это наработка оборудования до предельного состояния, установленного в технической документации."
+            },
+            {
+                title: "Экспертные организации",
+                text: "Экспертизу промышленной безопасности проводят техническим устройствам, зданиям и сооружениям, а также различной документации для того, чтобы подтвердить их соответствие требованиям промышленной безопасности.<br><br>Проводить экспертизу имеет право только независимая от заказчика организация, получившая лицензию Ростехнадзора на данный вид деятельности.<br><br>По результатам своей работы экспертная организация готовит заключение и передаёт его владельцу ОПО."
+            }
+        ];
+
+        var overlay = document.getElementById('overlay');
+        var titleEl = document.getElementById('detailTitle');
+        var textEl = document.getElementById('detailText');
+        var lastFocused = null;
+
+        function openDetail(index) {
+            var d = DATA[index];
+            if (!d) return;
+            titleEl.textContent = d.title;
+            textEl.innerHTML = d.text;
+            overlay.classList.add('is-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.querySelector('.detail-close').focus({ preventScroll: true });
+        }
+
+        function closeDetail() {
+            overlay.classList.remove('is-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            if (lastFocused) lastFocused.focus({ preventScroll: true });
+        }
+
+        document.querySelectorAll('.grid .card').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                lastFocused = btn;
+                openDetail(Number(btn.dataset.index));
+            });
+        });
+
+        overlay.querySelector('.detail-close').addEventListener('click', closeDetail);
+
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) closeDetail();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+                closeDetail();
+            }
+        });
+    </script>
+</body>
+</html>
